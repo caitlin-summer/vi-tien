@@ -398,6 +398,34 @@ html,body{overflow-x:hidden;max-width:100vw}
 .type-btn{height:44px}.seg-btn{height:40px}.mnav-btn{width:44px;height:44px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* ---- Màn hình Thêm giao dịch: gọn trong 1 màn hình, không cần cuộn ---- */
+#s-add{height:100dvh;min-height:0;padding-bottom:86px;overflow-y:auto}
+#s-add .topbar{padding:calc(env(safe-area-inset-top,0px) + 14px) 22px 0}
+#s-add .eyebrow{display:none}
+#s-add .pg-title{font-size:20px}
+#s-add .type-seg{margin-top:10px}
+#s-add .type-btn{height:38px}
+#s-add .fbody{padding:10px 22px 0;gap:9px}
+#s-add .amt-block{padding:8px 16px 10px;border-radius:16px}
+#s-add .amt-lbl{margin-bottom:0}
+#s-add .amt-inp{font-size:34px}
+#s-add .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#s-add .fgrp{gap:4px;min-width:0}
+#s-add .finp{height:40px;font-size:15px}
+#s-add .finp-ta{height:40px;padding:0 14px}
+#s-add .cgrid{grid-template-columns:repeat(5,1fr);gap:5px}
+#s-add .cgbtn{padding:7px 2px 6px;gap:2px;border-radius:10px}
+#s-add .cgbtn .ci .cic{width:20px;height:20px}
+#s-add .cgbtn .cl{font-size:9.5px;line-height:1.15;letter-spacing:0;text-transform:none}
+#s-add .add-btn{margin:10px 22px 0;height:46px}
+@media (max-height:720px){
+  #s-add .topbar{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  #s-add .amt-inp{font-size:28px}
+  #s-add .cgbtn{padding:5px 2px 4px}
+  #s-add .finp,#s-add .finp-ta{height:36px}
+  #s-add .add-btn{height:42px;margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -557,10 +585,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="wcard-title">Nguồn tiền — Chi tiêu</div>
     <div id="wc-body"></div>
   </div>
-  <div class="wcard">
-    <div class="wcard-title">Gia đình</div>
-    <div id="fam-body"></div>
-  </div>
   <div class="sec" style="margin-top:10px"><span class="sec-t">Danh mục</span></div>
   <div class="catrows" id="stats-cats"></div>
 </div>
@@ -582,9 +606,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <div class="amt-lbl">Số tiền (nhập theo nghìn đồng — k)</div>
       <input class="amt-inp" id="a-amt" type="tel" inputmode="numeric" placeholder="100" oninput="fA(this)">
     </div>
-    <div class="fgrp">
-      <div class="flbl">Nguồn tiền</div>
-      <select class="finp" id="a-wallet"><option value="cash">Tiền mặt</option><option value="bank">Tài khoản ngân hàng</option></select>
+    <div class="row2">
+      <div class="fgrp">
+        <div class="flbl">Nguồn tiền</div>
+        <select class="finp" id="a-wallet"><option value="cash">Tiền mặt</option><option value="bank">Tài khoản</option></select>
+      </div>
+      <div class="fgrp">
+        <div class="flbl">Ngày</div>
+        <input class="finp" id="a-date" type="date">
+      </div>
     </div>
     <div class="fgrp">
       <div class="flbl">Danh mục</div>
@@ -593,10 +623,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="fgrp">
       <div class="flbl">Ghi chú</div>
       <input class="finp finp-ta" id="a-note" type="text" placeholder="Tên giao dịch...">
-    </div>
-    <div class="fgrp">
-      <div class="flbl">Ngày</div>
-      <input class="finp" id="a-date" type="date">
     </div>
   </div>
   <button class="add-btn" onclick="addTxn()">Thêm giao dịch</button>
@@ -731,6 +757,7 @@ const CE=[
   {id:'kid',icon:'👶',lbl:'Cho con',color:'#c0d84a'},
   {id:'inlaw',icon:'',lbl:'Nhà nội',color:'#f4a261'},
   {id:'parents',icon:'',lbl:'Nhà ngoại',color:'#2ec4b6'},
+  {id:'work',icon:'',lbl:'Công việc',color:'#3fb8a8'},
   {id:'other',icon:'···',lbl:'Khác',color:'#8f8c86'},
 ];
 const CI=[
@@ -742,6 +769,7 @@ const CI=[
   {id:'transfer',icon:'↔',lbl:'Chuyển khoản',color:'#e09060'},
   {id:'rent',icon:'🏠',lbl:'Cho thuê',color:'#5ab8d4'},
   {id:'hubgive',icon:'💝',lbl:'Chồng cho',color:'#ff7aa8'},
+  {id:'work',icon:'',lbl:'Công việc',color:'#3fb8a8'},
   {id:'other',icon:'···',lbl:'Khác',color:'#5c5a55'},
 ];
 const IC={
@@ -768,6 +796,7 @@ const IC={
  transfer:'<path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/>',
  rent:'<circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5L20 3M16 7l3 3"/>',
  hubgive:'<path d="M12 21s-8.5-5.2-8.5-11.2A4.7 4.7 0 0 1 12 7.600a4.7 4.7 0 0 1 8.5 2.2C20.5 15.800 12 21 12 21z"/>',
+ work:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h.01M12 8h.01M15 8h.01M9 12h.01M12 12h.01M15 12h.01" stroke-width="2.6"/><path d="M10 20.5v-4h4v4"/>',
  other:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
  lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V8.5a.5.5 0 0 0-.5-.5H6.5A2.5 2.5 0 0 1 4 5.5"/><path d="M16 14h.01" stroke-width="3"/>',
@@ -879,11 +908,6 @@ function renderStats(){
   else{const r=37,cx=52,cy=52,ci=2*Math.PI*r;let off=0,arcs='',legs='';ents.forEach(([id,amt])=>{const c=gc('expense',id),pct=amt/totE,d=pct*ci,g=ci-d;arcs+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="13" stroke-dasharray="${d} ${g}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="round"/>`;off+=d;legs+=`<div class="dleg"><div class="dleg-dot" style="background:${c.color}"></div><div class="dleg-name">${c.lbl}<span class="dleg-amt">₫${fF(amt)}</span></div><div class="dleg-pct">${Math.round(pct*100)}%</div></div>`;});document.getElementById('d-arcs').innerHTML=arcs;document.getElementById('d-legs').innerHTML=legs;}
   const cE=exps.filter(t=>t.wallet==='cash').reduce((s,t)=>s+t.amount,0),bE=exps.filter(t=>t.wallet==='bank').reduce((s,t)=>s+t.amount,0),mx=Math.max(cE,bE,1);
   document.getElementById('wc-body').innerHTML=`<div class="wi"><div class="wi-row"><span class="k">Tiền mặt</span><span class="v">₫${fmt(cE)}</span></div><div class="wi-track"><div class="wi-fill" style="width:${cE/mx*100}%;background:var(--a)"></div></div></div><div class="wi"><div class="wi-row"><span class="k">Tài khoản</span><span class="v">₫${fmt(bE)}</span></div><div class="wi-track"><div class="wi-fill" style="width:${bE/mx*100}%;background:var(--b)"></div></div></div>`;
-  const sumCat=(arr,id)=>arr.filter(t=>t.cat===id).reduce((x,t)=>x+t.amount,0);
-  const hGive=sumCat(incs,'hubgive'),hSpend=sumCat(exps,'husband'),kSpend=sumCat(exps,'kid'),nSpend=sumCat(exps,'inlaw'),pSpend=sumCat(exps,'parents'),net=hGive-hSpend;
-  const fr=(ico,lbl,txt,col,ty,id)=>`<div class="fam-row" role="button" tabindex="0" onclick="openCat('${ty}','${id}')" onkeydown="if(event.key==='Enter')openCat('${ty}','${id}')"><div class="fam-ico">${ico}</div><div class="fam-lbl">${lbl}</div><div class="fam-amt" style="color:${col}">${txt}</div></div>`;
-  const out=(v)=>(v?'−':'')+'₫'+fmt(v);
-  document.getElementById('fam-body').innerHTML=fr(gc('income','hubgive').icon,'Chồng cho',(hGive?'+':'')+'₫'+fmt(hGive),'var(--g)','income','hubgive')+fr(gc('expense','husband').icon,'Chi cho chồng',out(hSpend),'var(--r)','expense','husband')+fr(gc('expense','kid').icon,'Chi cho con',out(kSpend),'var(--r)','expense','kid')+fr(gc('expense','inlaw').icon,'Chi nhà nội',out(nSpend),'var(--r)','expense','inlaw')+fr(gc('expense','parents').icon,'Chi nhà ngoại',out(pSpend),'var(--r)','expense','parents')+`<div class="fam-net"><span>Chồng cho − chi cho chồng</span><span style="color:${net>=0?'var(--g)':'var(--r)'};font-weight:700">${net>=0?'+':'−'}₫${fmt(Math.abs(net))}</span></div>`;
   const sc=document.getElementById('stats-cats');if(!ents.length){sc.innerHTML=`<div class="empty" style="padding:24px"><div class="empty-ico">—</div><p>Chưa có dữ liệu</p></div>`;return;}const mx2=ents[0][1];sc.innerHTML=ents.map(([id,amt])=>{const c=gc('expense',id);return`<div class="catrow" role="button" tabindex="0" onclick="openCat('expense','${id}')" onkeydown="if(event.key==='Enter')openCat('expense','${id}')"><div class="catrow-ico">${c.icon}</div><div class="catrow-body"><div class="catrow-name">${c.lbl}</div><div class="catrow-track"><div class="catrow-fill" style="width:${amt/mx2*100}%;background:${c.color}"></div></div></div><div class="catrow-amt">₫${fmt(amt)}</div><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>`;}).join('');
 }
 
@@ -940,8 +964,3 @@ function toggleTheme(){applyTheme(_theme==='light'?'dark':'light');}
 </script>
 </body>
 </html>
-
-  
-  
-
-
