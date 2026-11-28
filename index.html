@@ -902,7 +902,7 @@ function renderStats(){
   document.getElementById('s-inc').textContent='₫'+fmt(totI);
   document.getElementById('s-exp').textContent='₫'+fmt(totE);
   const cm={};exps.forEach(t=>{cm[t.cat]=(cm[t.cat]||0)+t.amount;});
-  const ents=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const ents=Object.entries(cm).sort((a,b)=>b[1]-a[1]);
   document.getElementById('d-total').textContent='₫'+fmt(totE);
   if(!ents.length){document.getElementById('d-arcs').innerHTML='';document.getElementById('d-legs').innerHTML='<div style="font-size:11px;color:var(--t2);font-weight:500">Chưa có dữ liệu</div>';}
   else{const r=37,cx=52,cy=52,ci=2*Math.PI*r;let off=0,arcs='',legs='';ents.forEach(([id,amt])=>{const c=gc('expense',id),pct=amt/totE,d=pct*ci,g=ci-d;arcs+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="13" stroke-dasharray="${d} ${g}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})" stroke-linecap="round"/>`;off+=d;legs+=`<div class="dleg"><div class="dleg-dot" style="background:${c.color}"></div><div class="dleg-name">${c.lbl}<span class="dleg-amt">₫${fF(amt)}</span></div><div class="dleg-pct">${Math.round(pct*100)}%</div></div>`;});document.getElementById('d-arcs').innerHTML=arcs;document.getElementById('d-legs').innerHTML=legs;}
