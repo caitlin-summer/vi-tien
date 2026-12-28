@@ -376,6 +376,8 @@ body.light .cic{filter:brightness(.72) saturate(1.25)}
 .cgbtn .ci .cic{width:24px;height:24px;margin:0 auto}.ecbtn .i .cic{width:22px;height:22px;margin:0 auto}
 .det-v .cic{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 .sync-btn .cic{width:18px;height:18px;color:var(--t1)}
+#sync-btn[data-state="ok"] .cic{color:var(--g)}#sync-btn[data-state="err"] .cic{color:var(--r)}#sync-btn[data-state="busy"] .cic{color:var(--a)}
+.pin-setup-wrap[hidden]{display:none}.pin-setup-inp.sync-inp{font-size:16px;letter-spacing:normal;text-align:left}
 body.light .sync-btn .cic{filter:none}
 .lock-logo,.ds-logo{display:flex;color:var(--a)}.lock-logo .cic,.ds-logo .cic{width:40px;height:40px;filter:none}
 .inl{display:inline-flex;vertical-align:-3px}.inl .cic{width:16px;height:16px;filter:none}
@@ -496,6 +498,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </div>
 </div>
 
+<div class="ov" id="ov-sync" onclick="closeOv('ov-sync',event)">
+  <div class="sheet">
+    <div class="sh-bar"></div>
+    <div class="sh-title">Đồng bộ mọi máy</div>
+    <div class="pin-setup-wrap" id="sync-out">
+      <div class="pin-setup-info">Đăng nhập cùng một tài khoản trên các máy để dùng chung dữ liệu ví.</div>
+      <form id="sync-form" style="display:flex;flex-direction:column;gap:10px">
+        <input class="pin-setup-inp sync-inp" id="sync-email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <input class="pin-setup-inp sync-inp" id="sync-pass" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" required>
+        <button class="pin-save-btn">Đăng nhập</button>
+      </form>
+      <div class="pin-setup-info" id="sync-msg" role="status"></div>
+      <a class="pin-setup-info" href="../landing/login.html" style="text-align:center">Chưa có tài khoản? Đăng ký ở trang chủ</a>
+    </div>
+    <div class="pin-setup-wrap" id="sync-in" hidden>
+      <div class="pin-setup-info" id="sync-who"></div>
+      <button class="pin-clear-btn" id="sync-logout" type="button">Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"><div class="tdot" id="tdot"></div><span id="tmsg"></span></div>
 
 <!-- HOME -->
@@ -506,6 +529,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <div class="pg-title">Caitlin</div>
     </div>
     <div style="display:flex;gap:8px">
+      <button class="sync-btn" id="sync-btn" type="button" title="Đăng nhập để đồng bộ" aria-label="Đồng bộ dữ liệu"><svg class="cic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .5-8A6 6 0 0 0 6.400 9.500 4.500 4.500 0 0 0 7 18.500z"/></svg></button>
       <button class="sync-btn" id="theme-btn" onclick="toggleTheme()" title="Đổi giao diện" aria-label="Đổi giao diện sáng/tối"></button>
     </div>
   </div>
@@ -809,10 +833,10 @@ function hydrateIcons(){document.querySelectorAll('[data-ic]').forEach(e=>{const
 const CK='vt6';
 
 let initBal=JSON.parse(localStorage.getItem(CK+'_init')||'{"cash":0,"bank":0}');
-const saveInit=()=>{localStorage.setItem(CK+'_init',JSON.stringify(initBal));};
+const saveInit=()=>{initBal.u=Date.now();localStorage.setItem(CK+'_init',JSON.stringify(initBal));window.cloudChanged&&cloudChanged();};
 const nowYM=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;};
 let S={txns:JSON.parse(localStorage.getItem(CK)||'[]'),p:'day',sp:'month',hp:'all',type:'expense',cat:null,screen:'home',oid:null,eid:null,ecat:null,sbalWallet:null,statsMonth:nowYM()};
-const save=()=>localStorage.setItem(CK,JSON.stringify(S.txns));
+const save=()=>{localStorage.setItem(CK,JSON.stringify(S.txns));window.cloudChanged&&cloudChanged();};
 const gc=(tp,id)=>(tp==='expense'?CE:CI).find(c=>c.id===id)||{icon:svgI('other','#8f8c86'),lbl:'Khác',color:'#8f8c86'};
 function fmt(n){if(!n)return'0';if(Math.abs(n)>=1e9)return(n/1e9).toFixed(1).replace(/\.0$/,'')+'tỷ';if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1).replace(/\.0$/,'')+'tr';return n.toLocaleString('vi-VN');}
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -922,11 +946,11 @@ function renderHist(){const q=(document.getElementById('search')?.value||'').toL
 
 function openTxn(id){const t=S.txns.find(x=>x.id===id);if(!t)return;S.oid=id;const c=gc(t.type,t.cat);const col=t.type==='income'?'var(--g)':'var(--r)';const sign=t.type==='income'?'+':'−';document.getElementById('det-body').innerHTML=`<div class="det-row"><span class="det-k">Loại</span><span class="det-v">${t.type==='income'?'Thu nhập':'Chi tiêu'}</span></div><div class="det-row"><span class="det-k">Số tiền</span><span class="det-v big" style="color:${col}">${sign}₫${fF(t.amount)}</span></div><div class="det-row"><span class="det-k">Danh mục</span><span class="det-v">${c.icon} ${c.lbl}</span></div><div class="det-row"><span class="det-k">Nguồn</span><span class="det-v">${t.wallet==='cash'?'Tiền mặt':'Tài khoản'}</span></div><div class="det-row"><span class="det-k">Ngày</span><span class="det-v">${fd(t.date)}</span></div>${t.note?`<div class="det-row"><span class="det-k">Ghi chú</span><span class="det-v">${esc(t.note)}</span></div>`:''}`;document.getElementById('m-edit').onclick=()=>openEdit(id);document.getElementById('m-del').onclick=()=>askDelete(id,t.note||c.lbl);document.getElementById('ov-det').classList.add('open');}
 function askDelete(id,name){document.getElementById('ov-det').classList.remove('open');document.getElementById('confirm-name').textContent=name;document.getElementById('confirm-del-btn').onclick=()=>{document.getElementById('ov-confirm').classList.remove('open');delTxn(id);};document.getElementById('ov-confirm').classList.add('open');}
-function delTxn(id){S.txns=S.txns.filter(t=>t.id!==id);save();document.getElementById('ov-det').classList.remove('open');toast('Đã xóa giao dịch');refresh();}
+function delTxn(id){const del=JSON.parse(localStorage.getItem(CK+'_del')||'[]');del.push(id);localStorage.setItem(CK+'_del',JSON.stringify(del));S.txns=S.txns.filter(t=>t.id!==id);save();document.getElementById('ov-det').classList.remove('open');toast('Đã xóa giao dịch');refresh();}
 function openEdit(id){const t=S.txns.find(x=>x.id===id);if(!t)return;S.eid=id;S.ecat=t.cat;document.getElementById('ov-det').classList.remove('open');document.getElementById('e-amt').value=toK(t.amount);document.getElementById('e-wallet').value=t.wallet;document.getElementById('e-note').value=t.note||'';document.getElementById('e-date').value=t.date;renderEditCats(t.type);document.getElementById('ov-edit').classList.add('open');}
 function renderEditCats(type){const cats=type==='expense'?CE:CI;document.getElementById('e-cats').innerHTML=cats.map(c=>`<button class="ecbtn${S.ecat===c.id?' on':''}" onclick="pickECat('${c.id}','${type}')"><div class="i">${c.icon}</div><div class="l">${c.lbl}</div></button>`).join('');}
 function pickECat(id,type){S.ecat=id;renderEditCats(type);}
-function saveEdit(){const amt=raw('e-amt');if(!amt){toast('Nhập số tiền','warn');return;}const i=S.txns.findIndex(t=>t.id===S.eid);if(i===-1)return;S.txns[i]={...S.txns[i],amount:amt,wallet:document.getElementById('e-wallet').value,cat:S.ecat||S.txns[i].cat,note:document.getElementById('e-note').value.trim(),date:document.getElementById('e-date').value};save();document.getElementById('ov-edit').classList.remove('open');toast('Đã lưu thay đổi');refresh();}
+function saveEdit(){const amt=raw('e-amt');if(!amt){toast('Nhập số tiền','warn');return;}const i=S.txns.findIndex(t=>t.id===S.eid);if(i===-1)return;S.txns[i]={...S.txns[i],amount:amt,wallet:document.getElementById('e-wallet').value,cat:S.ecat||S.txns[i].cat,note:document.getElementById('e-note').value.trim(),date:document.getElementById('e-date').value,u:Date.now()};save();document.getElementById('ov-edit').classList.remove('open');toast('Đã lưu thay đổi');refresh();}
 
 function walletTxnSum(wallet){return S.txns.filter(t=>t.wallet===wallet).reduce((s,t)=>s+(t.type==='income'?1:-1)*t.amount,0);}
 function openSetBal(wallet){S.sbalWallet=wallet;const lbl=wallet==='cash'?'Tiền mặt':'Tài khoản ngân hàng';document.getElementById('sbal-title').textContent='Số dư '+lbl;document.getElementById('sbal-lbl').textContent='Số dư hiện tại (VNĐ)';const currentBal=initBal[wallet]+walletTxnSum(wallet);document.getElementById('sbal-inp').value=currentBal?toK(currentBal):'';document.getElementById('ov-sbal').classList.add('open');}
@@ -962,5 +986,7 @@ function toggleTheme(){applyTheme(_theme==='light'?'dark':'light');}
   initDesktop();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js"></script>
 </body>
 </html>
