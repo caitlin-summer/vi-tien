@@ -78,6 +78,15 @@
   btn.addEventListener("click", () => { ov.classList.add("open"); if (user) sync(); });
   if (!sb) { msg.textContent = "Không tải được phần đồng bộ, hãy kiểm tra mạng."; return; }
 
+  /* Nút Google chỉ hiện khi Supabase đã bật đăng nhập Google */
+  const google = $("sync-google");
+  fetch("https://yxzhjqbiqkbnxuyqvvwq.supabase.co/auth/v1/settings", { headers: { apikey: "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM" } })
+    .then(r => r.json()).then(s => { google.hidden = !(s.external && s.external.google); }).catch(() => {});
+  google.addEventListener("click", async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href.split(/[?#]/)[0] } });
+    if (error) msg.textContent = "Không mở được đăng nhập Google, hãy thử lại.";
+  });
+
   function setUser(u) {
     const changed = (u && u.id) !== (user && user.id);
     user = u;
