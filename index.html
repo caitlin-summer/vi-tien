@@ -377,7 +377,7 @@ body.light .cic{filter:brightness(.72) saturate(1.25)}
 .det-v .cic{display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 .sync-btn .cic{width:18px;height:18px;color:var(--t1)}
 #sync-btn[data-state="ok"] .cic{color:var(--g)}#sync-btn[data-state="err"] .cic{color:var(--r)}#sync-btn[data-state="busy"] .cic{color:var(--a)}
-.pin-setup-wrap[hidden],#sync-google[hidden]{display:none}.pin-setup-inp.sync-inp{font-size:16px;letter-spacing:normal;text-align:left}
+.pin-setup-wrap[hidden]{display:none}.pin-setup-inp.sync-inp{flex:none;font-size:16px;letter-spacing:normal;text-align:left}
 body.light .sync-btn .cic{filter:none}
 .lock-logo,.ds-logo{display:flex;color:var(--a)}.lock-logo .cic,.ds-logo .cic{width:40px;height:40px;filter:none}
 .inl{display:inline-flex;vertical-align:-3px}.inl .cic{width:16px;height:16px;filter:none}
@@ -503,15 +503,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="sh-bar"></div>
     <div class="sh-title">Đồng bộ mọi máy</div>
     <div class="pin-setup-wrap" id="sync-out">
-      <div class="pin-setup-info">Ví riêng của chủ. Đăng nhập tài khoản chủ trên các máy để dùng chung dữ liệu.</div>
-      <button class="pin-save-btn" id="sync-google" type="button" hidden>Đăng nhập bằng Google</button>
+      <div class="pin-setup-info">Nhập mật khẩu ví trên mỗi máy để dùng chung dữ liệu.</div>
       <form id="sync-form" style="display:flex;flex-direction:column;gap:10px">
-        <input class="pin-setup-inp sync-inp" id="sync-email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
         <input class="pin-setup-inp sync-inp" id="sync-pass" type="password" placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password" required>
         <button class="pin-save-btn">Đăng nhập</button>
       </form>
       <div class="pin-setup-info" id="sync-msg" role="status"></div>
-      <a class="pin-setup-info" href="https://teach-labo.vercel.app/login.html" style="text-align:center">Chưa có tài khoản chủ? Đăng ký tại đây</a>
     </div>
     <div class="pin-setup-wrap" id="sync-in" hidden>
       <div class="pin-setup-info" id="sync-who"></div>

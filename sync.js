@@ -6,6 +6,7 @@
   const sb = window.supabase && window.supabase.createClient(
     "https://yxzhjqbiqkbnxuyqvvwq.supabase.co", "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM",
     { auth: { storageKey: "vi-tien-auth" } });   // phiên đăng nhập riêng, không dính với TeachLab
+  const OWNER = "thuylinhpham5696@gmail.com";   // ví chỉ có một chủ, màn hình chỉ hỏi mật khẩu
   let user = null, busy = false, again = false, timer;
 
   const readDel = () => JSON.parse(localStorage.getItem(CK + "_del") || "[]");
@@ -36,9 +37,9 @@
 
   function paint(state) {
     btn.dataset.state = state;
-    btn.title = !user ? "Đăng nhập để đồng bộ" : state === "ok" ? "Đã đồng bộ" : state === "err" ? "Chưa đồng bộ được" : "Đang đồng bộ";
+    btn.title = !user ? "Nhập mật khẩu để đồng bộ" : state === "ok" ? "Đã đồng bộ" : state === "err" ? "Chưa đồng bộ được" : "Đang đồng bộ";
     $("sync-out").hidden = !!user; $("sync-in").hidden = !user;
-    if (user) $("sync-who").textContent = user.email + " · " + btn.title;
+    if (user) $("sync-who").textContent = btn.title;
   }
 
   async function sync() {
@@ -78,15 +79,6 @@
   btn.addEventListener("click", () => { ov.classList.add("open"); if (user) sync(); });
   if (!sb) { msg.textContent = "Không tải được phần đồng bộ, hãy kiểm tra mạng."; return; }
 
-  /* Nút Google chỉ hiện khi Supabase đã bật đăng nhập Google */
-  const google = $("sync-google");
-  fetch("https://yxzhjqbiqkbnxuyqvvwq.supabase.co/auth/v1/settings", { headers: { apikey: "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM" } })
-    .then(r => r.json()).then(s => { google.hidden = !(s.external && s.external.google); }).catch(() => {});
-  google.addEventListener("click", async () => {
-    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href.split(/[?#]/)[0] } });
-    if (error) msg.textContent = "Không mở được đăng nhập Google, hãy thử lại.";
-  });
-
   function setUser(u) {
     const changed = (u && u.id) !== (user && user.id);
     user = u;
@@ -100,8 +92,8 @@
   $("sync-form").addEventListener("submit", async e => {
     e.preventDefault();
     msg.textContent = "Đang đăng nhập…";
-    const { error } = await sb.auth.signInWithPassword({ email: $("sync-email").value.trim(), password: $("sync-pass").value });
-    msg.textContent = error ? "Không đăng nhập được. Kiểm tra email, mật khẩu và thư xác nhận." : "";
+    const { error } = await sb.auth.signInWithPassword({ email: OWNER, password: $("sync-pass").value });
+    msg.textContent = error ? "Không mở được ví. Kiểm tra lại mật khẩu." : "";
     if (!error) $("sync-pass").value = "";
   });
   $("sync-logout").addEventListener("click", () => sb.auth.signOut({ scope: "local" }));
