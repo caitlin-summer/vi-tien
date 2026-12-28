@@ -4,7 +4,8 @@
   const $ = id => document.getElementById(id);
   const btn = $("sync-btn"), ov = $("ov-sync"), msg = $("sync-msg");
   const sb = window.supabase && window.supabase.createClient(
-    "https://yxzhjqbiqkbnxuyqvvwq.supabase.co", "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM");
+    "https://yxzhjqbiqkbnxuyqvvwq.supabase.co", "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM",
+    { auth: { storageKey: "vi-tien-auth" } });   // phiên đăng nhập riêng, không dính với TeachLab
   let user = null, busy = false, again = false, timer;
 
   const readDel = () => JSON.parse(localStorage.getItem(CK + "_del") || "[]");
@@ -46,6 +47,13 @@
     busy = true; again = false; paint("busy");
     try {
       const uid = user.id;
+      const me = await sb.from("profiles").select("role").eq("id", uid).single();
+      if (me.error) throw me.error;
+      if (me.data.role !== "owner") {                 // ví này chỉ dành cho chủ
+        msg.textContent = "Tài khoản này không dùng được ví.";
+        await sb.auth.signOut({ scope: "local" });
+        return;
+      }
       const { data: row, error } = await sb.from("wallet_data").select("data,version").eq("user_id", uid).maybeSingle();
       if (error) throw error;
       if (!user || user.id !== uid) return;
@@ -73,14 +81,6 @@
   function setUser(u) {
     const changed = (u && u.id) !== (user && user.id);
     user = u;
-    if (u) {
-      const owner = localStorage.getItem(CK + "_owner");
-      if (owner && owner !== u.id) {            // máy đang giữ ví của tài khoản khác: cất riêng, không trộn
-        localStorage.setItem(CK + "_backup_" + owner, JSON.stringify(local()));
-        apply({ txns: [], del: [], init: { cash: 0, bank: 0 } });
-      }
-      localStorage.setItem(CK + "_owner", u.id);
-    }
     paint(u ? "busy" : "off");
     if (u && changed) sync();
   }
