@@ -7,7 +7,7 @@
     "https://yxzhjqbiqkbnxuyqvvwq.supabase.co", "sb_publishable_p8MBQAKJrkFjFMGViA6MmQ_tv30cYQM",
     { auth: { storageKey: "vi-tien-auth" } });   // phiên đăng nhập riêng, không dính với TeachLab
   const OWNER = "thuylinhpham5696@gmail.com";   // ví chỉ có một chủ, màn hình chỉ hỏi mật khẩu
-  let user = null, busy = false, again = false, timer;
+  let user = null, busy = false, again = false, timer, lastErr = "";
 
   const readDel = () => JSON.parse(localStorage.getItem(CK + "_del") || "[]");
   const local = () => ({ txns: S.txns, del: readDel(), init: initBal });
@@ -39,7 +39,7 @@
     btn.dataset.state = state;
     btn.title = !user ? "Nhập mật khẩu để đồng bộ" : state === "ok" ? "Đã đồng bộ" : state === "err" ? "Chưa đồng bộ được" : "Đang đồng bộ";
     $("sync-out").hidden = !!user; $("sync-in").hidden = !user;
-    if (user) $("sync-who").textContent = btn.title;
+    if (user) $("sync-who").textContent = btn.title + (state === "err" && lastErr ? ": " + lastErr : "");
   }
 
   async function sync() {
@@ -51,7 +51,7 @@
       const me = await sb.from("profiles").select("role").eq("id", uid).single();
       if (me.error) throw me.error;
       if (me.data.role !== "owner") {                 // ví này chỉ dành cho chủ
-        msg.textContent = "Tài khoản này không dùng được ví.";
+        msg.textContent = "Tài khoản này không dùng được ví (role: " + me.data.role + ").";
         await sb.auth.signOut({ scope: "local" });
         return;
       }
@@ -71,7 +71,7 @@
         if (!r.data.length) again = true;       // máy khác vừa ghi trước: tải lại rồi gộp
       }
       paint("ok");
-    } catch (e) { paint("err"); }
+    } catch (e) { lastErr = (e && (e.message || e.details || e.code)) || String(e); console.error("sync", e); paint("err"); }
     finally { busy = false; if (again) setTimeout(sync, 300); }
   }
 
@@ -93,7 +93,11 @@
     e.preventDefault();
     msg.textContent = "Đang đăng nhập…";
     const { error } = await sb.auth.signInWithPassword({ email: OWNER, password: $("sync-pass").value });
-    msg.textContent = error ? "Không mở được ví. Kiểm tra lại mật khẩu." : "";
+    const m = error && error.message || "";
+    msg.textContent = !error ? "" :
+      /invalid login/i.test(m) ? "Sai mật khẩu, hoặc tài khoản này chưa có mật khẩu (tạo bằng Gmail thì phải đặt mật khẩu trong Supabase)." :
+      /not confirmed/i.test(m) ? "Email chủ chưa được xác nhận trong Supabase." :
+      /fetch|network/i.test(m) ? "Lỗi mạng, hãy thử lại." : "Không mở được ví: " + m;
     if (!error) $("sync-pass").value = "";
   });
   $("sync-logout").addEventListener("click", () => sb.auth.signOut({ scope: "local" }));
